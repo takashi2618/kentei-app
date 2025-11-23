@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>数値制御フライス１級用 座標計算ツールHTML版）</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto,
+          "Noto Sans JP", sans-serif;
+        margin: 24px;
+        line-height: 1.6;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin-bottom: 0.5rem;
+      }
+      .card {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        margin: 8px 0 4px;
+        font-weight: 600;
+      }
+      input[type="number"] {
+        width: 180px;
+        padding: 6px 8px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      button {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 8px;
+        background: #0a84ff;
+        color: #fff;
+        cursor: pointer;
+      }
+      button:disabled {
+        background: #999;
+        cursor: not-allowed;
+      }
+      .error {
+        color: #b00020;
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 6px 8px;
+        text-align: right;
+      }
+      th {
+        background: #f6f6f6;
+        text-align: center;
+      }
+      caption {
+        text-align: left;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono",
+          monospace;
+      }
+      .footer {
+        color: #555;
+        font-size: 0.9rem;
+        margin-top: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>数値制御フライス１級用 座標計算ツール（HTML版）</h1>
+    <div class="card">
+      <p>
+        Flask版の計算ロジックをブラウザだけで動くように移植しています。数値を入力して計算してください。
+      </p>
+      <div class="grid">
+        <div>
+          <label for="secret_a">隠し寸法_a</label>
+          <input
+            id="secret_a"
+            type="number"
+            step="any"
+            placeholder="例: 37.2"
+          />
+        </div>
+        <div>
+          <label for="secret_b">隠し寸法_b</label>
+          <input
+            id="secret_b"
+            type="number"
+            step="any"
+            placeholder="例: 35.2"
+          />
+        </div>
+        <div>
+          <label for="secret_c">隠し寸法_c</label>
+          <input
+            id="secret_c"
+            type="number"
+            step="any"
+            placeholder="例: 13.1"
+          />
+        </div>
+      </div>
+      <div style="margin-top: 12px">
+        <button id="calcBtn">計算</button>
+        <span id="msg" class="error" style="margin-left: 8px"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <table id="part1Table">
+            <caption>
+              部品① 座標値
+            </caption>
+            <thead>
+              <tr>
+                <th>Point</th>
+                <th>X</th>
+                <th>Y</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div>
+          <table id="part2Table">
+            <caption>
+              部品② 座標値
+            </caption>
+            <thead>
+              <tr>
+                <th>Point</th>
+                <th>X</th>
+                <th>Y</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      角度は 11 度固定。表示は小数点第3位で四捨五入しています。
+    </div>
+
+    <script>
+      function toFixed3(n) {
+        return Number.isFinite(n) ? n.toFixed(3) : "";
+      }
+
+      function compute(secret_a, secret_b, secret_c) {
+        // 定数（Flask版と同一）
+        const Groove_width_y1 = 30.01;
+        const Groove_width_y2 = 24.99;
+        const angle_in_degrees = 11;
+        const angle_in_radians = (angle_in_degrees * Math.PI) / 180;
+
+        // 事前計算
+        const approach_distance1 = 65.0 - 93.0 / 2.0;
+        const Tapered_distance1 = secret_a / Math.cos(angle_in_radians);
+
+        const approach_distance2 = 65.0 - 89.0 / 2.0;
+        const Tapered_distance2 = secret_b / Math.cos(angle_in_radians);
+
+        const s_cos = secret_c * Math.cos(angle_in_radians);
+        const s_sin = secret_c * Math.sin(angle_in_radians);
+
+        const r10_cos = 10.0 * Math.cos(angle_in_radians);
+        const r10_sin = 10.0 * Math.sin(angle_in_radians);
+
+        // 部品①
+        const y1 = Groove_width_y1 / 2.0;
+        const y2 = y1 + secret_c - s_sin;
+        const y3 = 65.0;
+        const y4 = 65.0;
+        const y5 = Groove_width_y1 / 2.0 + 10.0 + r10_sin;
+        const y6 = Groove_width_y1 / 2.0;
+
+        const x3 =
+          Tapered_distance1 -
+          18.623 -
+          approach_distance1 * Math.tan(angle_in_radians);
+        const x2 = x3 + (65.0 - y2) * Math.tan(angle_in_radians);
+        const x1 = x2 + s_cos;
+        const x4 = -18.623 - approach_distance1 * Math.tan(angle_in_radians);
+        const x5 = x4 + (65.0 - y5) * Math.tan(angle_in_radians);
+        const x6 = x5 - r10_cos;
+
+        // 部品②
+        const y11 = -(Groove_width_y2 / 2.0);
+        const y12 = y11 - secret_c + s_sin;
+        const y13 = -65.0;
+        const y14 = -65.0;
+        const y15 = -(Groove_width_y2 / 2.0 + 10.0 + r10_sin);
+        const y16 = -(Groove_width_y2 / 2.0);
+
+        const x13 =
+          Tapered_distance2 -
+          17.845 -
+          approach_distance2 * Math.tan(angle_in_radians);
+        const x12 = x13 + (65.0 + y12) * Math.tan(angle_in_radians);
+        const x11 = x12 + s_cos;
+        const x14 = -(approach_distance2 * Math.tan(angle_in_radians)) - 17.845;
+        const x15 = x14 + (65.0 + y15) * Math.tan(angle_in_radians);
+        const x16 = x15 - r10_cos;
+
+        return {
+          part1: {
+            point1: { x: x1, y: y1 },
+            point2: { x: x2, y: y2 },
+            point3: { x: x3, y: y3 },
+            point4: { x: x4, y: y4 },
+            point5: { x: x5, y: y5 },
+            point6: { x: x6, y: y6 },
+          },
+          part2: {
+            point1: { x: x11, y: y11 },
+            point2: { x: x12, y: y12 },
+            point3: { x: x13, y: y13 },
+            point4: { x: x14, y: y14 },
+            point5: { x: x15, y: y15 },
+            point6: { x: x16, y: y16 },
+          },
+        };
+      }
+
+      function renderTable(tbodyEl, labelPrefix, points) {
+        const rows = [
+          ["point1", points.point1],
+          ["point2", points.point2],
+          ["point3", points.point3],
+          ["point4", points.point4],
+          ["point5", points.point5],
+          ["point6", points.point6],
+        ];
+        tbodyEl.innerHTML = rows
+          .map(
+            ([name, p]) => `
+        <tr>
+          <td class="mono" style="text-align:center">${labelPrefix}-${name.replace(
+              "point",
+              ""
+            )}</td>
+          <td class="mono">${toFixed3(p.x)}</td>
+          <td class="mono">${toFixed3(p.y)}</td>
+        </tr>
+      `
+          )
+          .join("");
+      }
+
+      document.getElementById("calcBtn").addEventListener("click", () => {
+        const msg = document.getElementById("msg");
+        msg.textContent = "";
+
+        const a = Number(document.getElementById("secret_a").value);
+        const b = Number(document.getElementById("secret_b").value);
+        const c = Number(document.getElementById("secret_c").value);
+
+        if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c)) {
+          msg.textContent = "入力が不正です。数値を入力してください。";
+          return;
+        }
+
+        try {
+          const results = compute(a, b, c);
+
+          const part1Body = document.querySelector("#part1Table tbody");
+          const part2Body = document.querySelector("#part2Table tbody");
+
+          renderTable(part1Body, "P1", results.part1);
+          renderTable(part2Body, "P2", results.part2);
+        } catch (e) {
+          console.error(e);
+          msg.textContent = "計算中にエラーが発生しました。";
+        }
+      });
+    </script>
+  </body>
+</html>
