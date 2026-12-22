@@ -2,169 +2,232 @@
 <html lang="ja">
   <head>
     <meta charset="utf-8" />
-    <title>数値制御フライス１級用 座標計算ツールHTML版）</title>
+    <title>数値制御フライス1級用 座標計算ツール（HTML版）</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
+      :root {
+        --bg: #f2f4f7;
+        --card: #ffffff;
+        --text: #1a1d21;
+        --muted: #5b6470;
+        --border: #d9dee6;
+        --accent: #0a6cff;
+        --accent-dark: #0858d6;
+        --part1: #0a6cff;
+        --part1-bg: #e8f1ff;
+        --part2: #d96c00;
+        --part2-bg: #fff1e2;
+        --row-alt: #f7f9fc;
+        --error: #b00020;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171b;
+          --card: #1e232a;
+          --text: #f0f3f7;
+          --muted: #a7b0bc;
+          --border: #39424e;
+          --part1-bg: #17335c;
+          --part2-bg: #4a2c10;
+          --row-alt: #252c35;
+          --error: #ff8a94;
+        }
+      }
+      * { box-sizing: border-box; }
       body {
         font-family: system-ui, -apple-system, "Segoe UI", Roboto,
           "Noto Sans JP", sans-serif;
-        margin: 24px;
-        line-height: 1.6;
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 20px 14px 36px;
       }
       h1 {
-        font-size: 1.4rem;
-        margin-bottom: 0.5rem;
+        font-size: 1.35rem;
+        line-height: 1.35;
+        margin: 4px 2px 6px;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0 2px 16px;
       }
       .card {
-        border: 1px solid #ddd;
-        border-radius: 10px;
-        padding: 16px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px 16px;
         margin-bottom: 16px;
+      }
+      .inputs {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
       }
       label {
         display: block;
-        margin: 8px 0 4px;
-        font-weight: 600;
+        font-weight: 700;
+        font-size: 1rem;
+        margin-bottom: 6px;
       }
       input[type="number"] {
-        width: 180px;
-        padding: 6px 8px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
+        width: 100%;
+        font-size: 1.25rem;
+        font-variant-numeric: tabular-nums;
+        padding: 13px 14px;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+        color: var(--text);
+      }
+      input[type="number"]:focus {
+        outline: 3px solid var(--part1-bg);
+        border-color: var(--accent);
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        margin-top: 18px;
       }
       button {
-        padding: 8px 14px;
-        border: none;
-        border-radius: 8px;
-        background: #0a84ff;
-        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 700;
+        min-height: 56px;
+        padding: 12px 20px;
+        border-radius: 12px;
         cursor: pointer;
+        touch-action: manipulation;
       }
-      button:disabled {
-        background: #999;
-        cursor: not-allowed;
+      #calcBtn {
+        border: none;
+        background: var(--accent);
+        color: #fff;
+      }
+      #calcBtn:active { background: var(--accent-dark); }
+      #clearBtn {
+        border: 1.5px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        font-size: 1rem;
       }
       .error {
-        color: #b00020;
-        font-weight: 600;
+        color: var(--error);
+        font-weight: 700;
+        min-height: 1.5em;
+        margin: 10px 2px 0;
       }
-      .grid {
+      .results {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 12px;
+        grid-template-columns: 1fr;
+        gap: 22px;
       }
       table {
         width: 100%;
         border-collapse: collapse;
-        margin-top: 8px;
-      }
-      th,
-      td {
-        border: 1px solid #ddd;
-        padding: 6px 8px;
-        text-align: right;
-      }
-      th {
-        background: #f6f6f6;
-        text-align: center;
+        font-variant-numeric: tabular-nums;
       }
       caption {
         text-align: left;
-        font-weight: 700;
-        margin-bottom: 4px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        padding: 4px 0 10px 10px;
+        border-left: 6px solid var(--part1);
+        margin-bottom: 8px;
       }
+      .part2 caption { border-left-color: var(--part2); }
+      th, td {
+        border: 1px solid var(--border);
+        padding: 10px 10px;
+        font-size: 1.1rem;
+      }
+      th {
+        background: var(--part1-bg);
+        text-align: center;
+        font-size: 1rem;
+      }
+      .part2 th { background: var(--part2-bg); }
+      td { text-align: right; }
+      td:first-child { text-align: center; font-weight: 700; }
+      tbody tr:nth-child(even) td { background: var(--row-alt); }
       .mono {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono",
           monospace;
       }
       .footer {
-        color: #555;
+        color: var(--muted);
         font-size: 0.9rem;
-        margin-top: 16px;
+        margin: 4px 2px 0;
+      }
+      @media (min-width: 640px) {
+        main { padding: 32px 20px 48px; }
+        h1 { font-size: 1.6rem; }
+        .inputs { grid-template-columns: repeat(3, 1fr); }
+        .results { grid-template-columns: 1fr 1fr; }
+        th, td { font-size: 1.05rem; }
       }
     </style>
   </head>
   <body>
-    <h1>数値制御フライス１級用 座標計算ツール（HTML版）</h1>
-    <div class="card">
-      <p>
-        Flask版の計算ロジックをブラウザだけで動くように移植しています。数値を入力して計算してください。
-      </p>
-      <div class="grid">
-        <div>
-          <label for="secret_a">隠し寸法_a</label>
-          <input
-            id="secret_a"
-            type="number"
-            step="any"
-            placeholder="例: 37.2"
-          />
-        </div>
-        <div>
-          <label for="secret_b">隠し寸法_b</label>
-          <input
-            id="secret_b"
-            type="number"
-            step="any"
-            placeholder="例: 35.2"
-          />
-        </div>
-        <div>
-          <label for="secret_c">隠し寸法_c</label>
-          <input
-            id="secret_c"
-            type="number"
-            step="any"
-            placeholder="例: 13.1"
-          />
-        </div>
-      </div>
-      <div style="margin-top: 12px">
-        <button id="calcBtn">計算</button>
-        <span id="msg" class="error" style="margin-left: 8px"></span>
-      </div>
-    </div>
+    <main>
+      <h1>数値制御フライス1級用 座標計算ツール</h1>
+      <p class="lead">隠し寸法を入力して「計算」を押してください。</p>
 
-    <div class="card">
-      <div class="grid">
-        <div>
-          <table id="part1Table">
-            <caption>
-              部品① 座標値
-            </caption>
-            <thead>
-              <tr>
-                <th>Point</th>
-                <th>X</th>
-                <th>Y</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+      <form class="card" id="calcForm">
+        <div class="inputs">
+          <div>
+            <label for="secret_a">隠し寸法_a</label>
+            <input id="secret_a" type="number" step="any" inputmode="decimal"
+              autocomplete="off" placeholder="例: 37.2" />
+          </div>
+          <div>
+            <label for="secret_b">隠し寸法_b</label>
+            <input id="secret_b" type="number" step="any" inputmode="decimal"
+              autocomplete="off" placeholder="例: 35.2" />
+          </div>
+          <div>
+            <label for="secret_c">隠し寸法_c</label>
+            <input id="secret_c" type="number" step="any" inputmode="decimal"
+              autocomplete="off" placeholder="例: 13.1" />
+          </div>
         </div>
-        <div>
-          <table id="part2Table">
-            <caption>
-              部品② 座標値
-            </caption>
-            <thead>
-              <tr>
-                <th>Point</th>
-                <th>X</th>
-                <th>Y</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+        <div class="actions">
+          <button id="calcBtn" type="submit">計算</button>
+          <button id="clearBtn" type="button">クリア</button>
         </div>
-      </div>
-    </div>
+        <p class="error" id="msg" aria-live="polite"></p>
+      </form>
 
-    <div class="footer">
-      角度は 11 度固定。表示は小数点第3位で四捨五入しています。
-    </div>
+      <section class="card" id="resultsCard">
+        <div class="results">
+          <div class="part1">
+            <table id="part1Table">
+              <caption>部品① 座標値</caption>
+              <thead><tr><th>Point</th><th>X</th><th>Y</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="part2">
+            <table id="part2Table">
+              <caption>部品② 座標値</caption>
+              <thead><tr><th>Point</th><th>X</th><th>Y</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <p class="footer">角度は11度固定。表示は小数点第3位で四捨五入しています。</p>
+    </main>
 
     <script>
+
       function toFixed3(n) {
         return Number.isFinite(n) ? n.toFixed(3) : "";
       }
@@ -270,31 +333,53 @@
           .join("");
       }
 
-      document.getElementById("calcBtn").addEventListener("click", () => {
+      function renderEmpty() {
+        for (const [id, prefix] of [["#part1Table tbody", "P1"], ["#part2Table tbody", "P2"]]) {
+          document.querySelector(id).innerHTML = [1, 2, 3, 4, 5, 6]
+            .map((n) => `<tr><td class="mono">${prefix}-${n}</td><td class="mono">—</td><td class="mono">—</td></tr>`)
+            .join("");
+        }
+      }
+      renderEmpty();
+
+      document.getElementById("calcForm").addEventListener("submit", (event) => {
+        event.preventDefault();
         const msg = document.getElementById("msg");
         msg.textContent = "";
 
-        const a = Number(document.getElementById("secret_a").value);
-        const b = Number(document.getElementById("secret_b").value);
-        const c = Number(document.getElementById("secret_c").value);
-
-        if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c)) {
+        const fields = ["secret_a", "secret_b", "secret_c"].map((id) =>
+          document.getElementById(id)
+        );
+        const empty = fields.find((f) => f.value.trim() === "");
+        if (empty) {
+          msg.textContent = "未入力の欄があります。数値を入力してください。";
+          empty.focus();
+          return;
+        }
+        const [a, b, c] = fields.map((f) => Number(f.value));
+        if (![a, b, c].every(Number.isFinite)) {
           msg.textContent = "入力が不正です。数値を入力してください。";
           return;
         }
 
         try {
           const results = compute(a, b, c);
-
-          const part1Body = document.querySelector("#part1Table tbody");
-          const part2Body = document.querySelector("#part2Table tbody");
-
-          renderTable(part1Body, "P1", results.part1);
-          renderTable(part2Body, "P2", results.part2);
+          renderTable(document.querySelector("#part1Table tbody"), "P1", results.part1);
+          renderTable(document.querySelector("#part2Table tbody"), "P2", results.part2);
+          document.getElementById("resultsCard").scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (e) {
           console.error(e);
           msg.textContent = "計算中にエラーが発生しました。";
         }
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        for (const id of ["secret_a", "secret_b", "secret_c"]) {
+          document.getElementById(id).value = "";
+        }
+        document.getElementById("msg").textContent = "";
+        renderEmpty();
+        document.getElementById("secret_a").focus();
       });
     </script>
   </body>
